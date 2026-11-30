@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "46374786311",
+    "project_id": "navigationcomposefcm",
+    "storage_bucket": "navigationcomposefcm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:46374786311:android:c60c30c658ed3677fe21a2",
+        "android_client_info": {
+          "package_name": "com.example.navigationcompose"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQfASObyf06v9uOFoL-4G9PaFbx3_IO_Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
