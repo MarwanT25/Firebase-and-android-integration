@@ -1,3 +1,4 @@
+
 package com.example.navigationcompose
 
 import android.content.pm.PackageManager
@@ -50,11 +51,13 @@ import com.google.firebase.messaging.FirebaseMessaging
 sealed class Screen(val route: String) {
     object Main : Screen("main_screen")
     object Second : Screen("second_screen")
+    object Profile : Screen("profile_screen")
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             NavigationcomposeTheme {
                 Surface(
@@ -77,27 +80,50 @@ fun AppNavigation(navController: NavHostController) {
     ) {
         composable(Screen.Main.route) {
             MainRoute(
-                onNavigateToSecond = { navController.navigate(Screen.Second.route) }
+                onNavigateToSecond = {
+                    navController.navigate(Screen.Second.route)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Screen.Profile.route)
+                }
             )
         }
+
         composable(Screen.Second.route) {
             SecondScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
             )
+        }
+
+        composable(Screen.Profile.route) {
+            ProfileScreen()
         }
     }
 }
 
 @Composable
-fun MainRoute(onNavigateToSecond: () -> Unit) {
+fun MainRoute(
+    onNavigateToSecond: () -> Unit,
+    onNavigateToProfile: () -> Unit
+) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
-    var fcmToken by remember { mutableStateOf("Fetching token...") }
+
+    var fcmToken by remember {
+        mutableStateOf("Fetching token...")
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        val message = if (isGranted) "Notification permission granted" else "Notification permission denied"
+        val message = if (isGranted) {
+            "Notification permission granted"
+        } else {
+            "Notification permission denied"
+        }
+
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
@@ -108,7 +134,9 @@ fun MainRoute(onNavigateToSecond: () -> Unit) {
                     "android.permission.POST_NOTIFICATIONS"
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-                permissionLauncher.launch("android.permission.POST_NOTIFICATIONS")
+                permissionLauncher.launch(
+                    "android.permission.POST_NOTIFICATIONS"
+                )
             }
         }
 
@@ -125,9 +153,14 @@ fun MainRoute(onNavigateToSecond: () -> Unit) {
         fcmToken = fcmToken,
         onCopyToken = {
             clipboardManager.setText(AnnotatedString(fcmToken))
-            Toast.makeText(context, "FCM Token copied to clipboard!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                context,
+                "FCM Token copied to clipboard!",
+                Toast.LENGTH_SHORT
+            ).show()
         },
-        onNavigateToSecond = onNavigateToSecond
+        onNavigateToSecond = onNavigateToSecond,
+        onNavigateToProfile = onNavigateToProfile
     )
 }
 
@@ -135,7 +168,8 @@ fun MainRoute(onNavigateToSecond: () -> Unit) {
 fun MainContent(
     fcmToken: String,
     onCopyToken: () -> Unit,
-    onNavigateToSecond: () -> Unit
+    onNavigateToSecond: () -> Unit,
+    onNavigateToProfile: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -147,6 +181,12 @@ fun MainContent(
     ) {
         Button(onClick = onNavigateToSecond) {
             Text(text = "Click me")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(onClick = onNavigateToProfile) {
+            Text(text = "Student Profile")
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -164,20 +204,26 @@ fun MainContent(
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
+
                 Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
                     text = "FCM Device Token:",
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
                     text = fcmToken,
                     fontSize = 11.sp,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
                 )
+
                 Spacer(modifier = Modifier.height(12.dp))
+
                 Button(
                     onClick = onCopyToken,
                     enabled = fcmToken.startsWith("e") || fcmToken.length > 20
@@ -202,8 +248,10 @@ fun SecondScreen(onNavigateBack: (() -> Unit)? = null) {
             fontStyle = FontStyle.Italic,
             fontSize = 28.sp
         )
+
         if (onNavigateBack != null) {
             Spacer(modifier = Modifier.height(16.dp))
+
             Button(onClick = onNavigateBack) {
                 Text(text = "Go Back")
             }
@@ -218,7 +266,8 @@ fun DefaultPreview() {
         MainContent(
             fcmToken = "sample_device_fcm_token_preview_only",
             onCopyToken = {},
-            onNavigateToSecond = {}
+            onNavigateToSecond = {},
+            onNavigateToProfile = {}
         )
     }
 }
@@ -230,7 +279,8 @@ fun MainScreenPreview() {
         MainContent(
             fcmToken = "sample_device_fcm_token_preview_only",
             onCopyToken = {},
-            onNavigateToSecond = {}
+            onNavigateToSecond = {},
+            onNavigateToProfile = {}
         )
     }
 }

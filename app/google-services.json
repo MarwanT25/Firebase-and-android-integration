@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "46374786311",
+    "firebase_url": "https://navigationcomposefcm-default-rtdb.firebaseio.com",
     "project_id": "navigationcomposefcm",
     "storage_bucket": "navigationcomposefcm.firebasestorage.app"
   },
